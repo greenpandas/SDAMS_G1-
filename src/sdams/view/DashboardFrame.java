@@ -20,6 +20,7 @@ public class DashboardFrame extends JFrame {
     private final DomainModelFactory models;
     private final Runnable logoutAction;
     private final JTabbedPane tabs = new JTabbedPane();
+    private final JPanel overviewPanel = new JPanel(new BorderLayout());
 
     protected DashboardFrame(User user, DataStore store, Runnable logoutAction) {
         super(user.getDashboardTitle());
@@ -72,7 +73,8 @@ public class DashboardFrame extends JFrame {
         root.add(tabs, BorderLayout.CENTER);
         setContentPane(root);
 
-        addTab("Dashboard Overview", overview());
+        overviewPanel.add(overview(), BorderLayout.CENTER);
+        addTab("Dashboard Overview", overviewPanel);
         switch (user.getRole().toUpperCase(Locale.ROOT)) {
             case "MANAGER" -> managerTabs();
             case "ADMINISTRATOR" -> administratorTabs();
@@ -156,7 +158,7 @@ public class DashboardFrame extends JFrame {
 
     private void attendanceTabs() {
         addTab("Manage Class Attendance", new AttendancePanel(store));
-        addTab("Attendance Attendance", records("attendance", "Attendance Attendance",
+        addTab("Attendance Report", records("attendance", "Attendance Report",
                 r -> true, false, false, Map.of(), List.of(), true));
     }
 
@@ -422,7 +424,15 @@ public class DashboardFrame extends JFrame {
     }
 
     private void refreshPanels(Component component) {
-        if (component instanceof RecordPanel panel) panel.reload();
-        else if (component instanceof AttendancePanel panel) panel.refresh();
+        if (component == overviewPanel) {
+            overviewPanel.removeAll();
+            overviewPanel.add(overview(), BorderLayout.CENTER);
+            overviewPanel.revalidate();
+            overviewPanel.repaint();
+        } else if (component instanceof RecordPanel panel) {
+            panel.reload();
+        } else if (component instanceof AttendancePanel panel) {
+            panel.refresh();
+        }
     }
 }
